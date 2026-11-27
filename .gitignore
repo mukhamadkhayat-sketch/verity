@@ -1,0 +1,17 @@
+# Secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Verity runtime data (local only)
+*.db
+data/
+library/
+briefs/
+
+# But keep the demo example output (committed deliberately):
+!examples/

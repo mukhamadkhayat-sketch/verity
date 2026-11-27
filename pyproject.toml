@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verity"
+version = "0.1.0"
+description = "Research watchdog that verifies before it files (Agentware Hackathon, track T3)"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["verity*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "smoke: end-to-end smoke test (needs network to arXiv)",
+]

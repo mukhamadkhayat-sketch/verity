@@ -1,0 +1,7 @@
+# Topics Verity watches. Add a topic here and run:
+#   python -m verity run --topic "<name>" --mock
+topics:
+  - name: "prompt injection defenses"
+    query: "prompt injection defenses"
+    rss_feeds:
+      - "https://arxiv.org/rss/cs.CR"
