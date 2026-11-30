@@ -1,0 +1,8 @@
+# Agentware 2026 submission metadata.
+# Per the official announcement
+# (https://dev.to/raptorsdev/agentware-2026-build-an-agent-you-can-walk-away-from-l88):
+# ".agentware.toml contains the selected track and a one-line project pitch."
+# The article does not specify a schema, so this file keeps exactly
+# those two fields and nothing invented.
+track = "T3"
+pitch = "Verity — a research watchdog that verifies every citation verbatim before filing it."

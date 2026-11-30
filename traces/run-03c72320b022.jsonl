@@ -1,0 +1,3 @@
+{"run_id": "03c72320b022", "ts": "2026-11-30T00:55:52+00:00", "phase": "plan", "event": "run_started", "details": {"topic": "prompt injection defenses", "query": "prompt injection defenses", "max_papers": 10, "provider": "MockProvider"}}
+{"run_id": "03c72320b022", "ts": "2026-11-30T00:55:55+00:00", "phase": "fetch", "event": "sources_fetched", "details": {"papers_found": 10, "arxiv_and_rss_errors": []}}
+{"run_id": "03c72320b022", "ts": "2026-11-30T00:55:55+00:00", "phase": "shutdown", "event": "kill_switch_stopped", "details": {"reason": "STOP file present", "papers_filed": 0, "papers_blocked": 0}}

@@ -36,6 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--topic", required=True, help="Topic name (from topics.yaml, or ad-hoc).")
     run_parser.add_argument("--mock", action="store_true", help="Use the built-in mock LLM provider (no key, $0).")
     run_parser.add_argument("--max-papers", type=int, default=3, help="Max papers to fetch (default 3).")
+    run_parser.add_argument("--stop-file", default=None,
+                            help="Path of the STOP file for the kill switch (default: data/STOP).")
+    run_parser.add_argument("--status-dir", default=None,
+                            help="Directory for live status files (default: same as data dir).")
 
     args = parser.parse_args(argv)
 
@@ -50,11 +54,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Verity run — topic: {topic.name} (provider: {provider.__class__.__name__})")
 
-    loop = AgentLoop(settings, provider)
+    loop = AgentLoop(settings, provider,
+                     stop_file=Path(args.stop_file) if args.stop_file else None,
+                     status_dir=Path(args.status_dir) if args.status_dir else None)
     result = loop.run(topic, max_papers=args.max_papers)
 
     print(f"Papers found: {result.papers_found} "
-          f"(filed new: {result.papers_filed}, duplicates: {result.papers_duplicate})")
+          f"(filed new: {result.papers_filed}, duplicates: {result.papers_duplicate}, "
+          f"blocked by firewall: {result.papers_blocked})")
     print(f"Quotes verified: {result.quotes_verified} · failed: {result.quotes_failed}")
     print(f"Brief: {result.brief_path}")
     print(f"Trace: {result.trace_path}")
