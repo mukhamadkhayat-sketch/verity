@@ -30,7 +30,7 @@ from pathlib import Path
 
 from .brief import write_brief
 from .config import Settings, Topic
-from .firewall import scan as firewall_scan
+from .firewall import FirewallVerdict, scan as firewall_scan
 from .kill import KillRequested, KillSwitch
 from .library import FiledPaper, Library
 from .llm import LlmProvider
@@ -132,8 +132,32 @@ class AgentLoop:
                 policy.check_runtime(elapsed())
 
                 # Firewall: scan fetched content BEFORE it reaches the LLM.
-                verdict = firewall_scan(f"{paper.title}\n{paper.abstract}")
-                if verdict.blocked:
+                # Title and abstract are scanned separately (and a paper
+                # is blocked if either is blocked): the structured-data
+                # check in the firewall (malformed JSON) only fires on
+                # content that *starts* with { or [, which a prepended
+                # title would hide. Scanning both parts keeps the gate
+                # identical-or-stricter for every other pattern.
+                title_verdict = firewall_scan(paper.title)
+                abstract_verdict = firewall_scan(paper.abstract)
+                if title_verdict.blocked or abstract_verdict.blocked:
+                    matches = sorted(
+                        set(title_verdict.matches) | set(abstract_verdict.matches)
+                    )
+                    risks = {"low": 0, "medium": 1, "high": 2}
+                    worst_risk = max(
+                        (title_verdict.risk, abstract_verdict.risk),
+                        key=lambda r: risks.get(r, 0),
+                    )
+                    reasons = [
+                        v.reason
+                        for v in (title_verdict, abstract_verdict)
+                        if v.blocked and v.reason
+                    ]
+                    verdict = FirewallVerdict(
+                        blocked=True, risk=worst_risk, matches=matches,
+                        reason="; ".join(reasons),
+                    )
                     papers_blocked += 1
                     tracer.event("verify", "content_blocked", source_id=paper.source_id,
                                  risk=verdict.risk, matches=verdict.matches,

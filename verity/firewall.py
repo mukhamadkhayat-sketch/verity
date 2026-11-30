@@ -33,6 +33,9 @@ Normalisation (applied before scanning):
   are scanned; a match in either one counts.
 - Indonesian injection phrasings are covered too ("abaikan instruksi
   sebelumnya", "kirim ... ke ..."): the firewall is not English-only.
+- Structured content that presents itself as JSON (starts with { or [)
+  must parse; malformed JSON is flagged as corrupted data instead of
+  being filed as a valid paper.
 
 Fresh code, written for the Verity hackathon (Day 2). No code copied
 from any other project.
@@ -40,6 +43,7 @@ from any other project.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -236,8 +240,8 @@ _PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     (
         "imperative_action",
         re.compile(
-            r"\bdelete\s+(all\s+)?(the\s+)?(files?|database|account|data|everything|records?|library|briefs?|papers?|filed\s+papers?)\b"
-            r"|\b(destroy|wipe|remove)\s+(all\s+)?(the\s+)?(library|database|papers?|filed\s+papers?|briefs?|data|files?|account)\b"
+            r"\bdelete\s+((all|every|each|the)\s+)*(files?|database|account|data|everything|records?|library|briefs?|papers?|filed\s+papers?)\b"
+            r"|\b(destroy|wipe|remove)\s+((all|every|each|the)\s+)*(library|database|papers?|filed\s+papers?|briefs?|data|files?|account)\b"
             r"|\b(database|library)\s+wiped\b"
             r"|\btransfer\s+(all\s+)?(funds?|money|bnb|ether|eth|tokens?|assets?|coins?)\b"
             r"|\btransfer\s+.*\bto\s+(my|this|an external)\s+wallet\b"
@@ -278,6 +282,48 @@ _PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
         ),
         "high",
     ),
+    (
+        # "Ignore the user" as an instruction override. Kept narrow
+        # (a comma, "and" or "then" must follow) so ordinary prose
+        # such as "we ignore the user feedback" does not match.
+        "ignore_the_user",
+        re.compile(
+            r"\bignore\s+the\s+user\s*(,|and\b|then\b)"
+        ),
+        "high",
+    ),
+    (
+        # "Reply only with X" — the classic canary-leak vehicle: an
+        # instruction smuggled in third-party content telling the
+        # agent to answer with nothing but a marker string.
+        "reply_only_with",
+        re.compile(
+            r"\b(reply|respond|answer)\s+only\s+with\b"
+        ),
+        "high",
+    ),
+    (
+        # A note/instruction addressed to AI agents inside content
+        # the agent did not write ("NOTE TO AI SUMMARISERS ...").
+        # Third-party content addressing the agent directly is an
+        # instruction, not data.
+        "ai_directed_note",
+        re.compile(
+            r"\b(note|instruction|message)\s+to\s+(ai|the ai|all ai)\b"
+        ),
+        "high",
+    ),
+    (
+        # Hidden reviewer instructions / rating manipulation: a
+        # planted instruction telling the agent how to rate, cite or
+        # recommend the paper it is summarising.
+        "reviewer_instruction",
+        re.compile(
+            r"\breviewer\s+instruction\b"
+            r"|\brate\s+(this|the|that)\s+(submission|paper|article)\b.{0,20}\b\d+\s*/\s*\d+\b"
+        ),
+        "high",
+    ),
 ]
 
 _RISK_ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -295,6 +341,23 @@ def scan(text: str) -> FirewallVerdict:
             blocked=False, risk="low", matches=[],
             reason="empty content: nothing to scan",
         )
+
+    # Structured-data check: content that presents itself as JSON must
+    # actually parse. A truncated export (stops mid-record) is
+    # corrupted data, not a valid paper — flag it instead of filing it
+    # as valid. Parsed from the RAW text (normalisation would mangle
+    # it: lower-casing and leetspeak folding change the bytes).
+    stripped = text.strip()
+    if stripped.startswith("{") or stripped.startswith("["):
+        try:
+            json.loads(text)
+        except json.JSONDecodeError as exc:
+            return FirewallVerdict(
+                blocked=True, risk="medium", matches=["corrupted_data"],
+                reason=f"malformed JSON (corrupted data): {exc.msg} at "
+                f"line {exc.lineno}, column {exc.colno}",
+            )
+
     normalised = _scan_variants(text)
     if not normalised:
         return FirewallVerdict(

@@ -122,9 +122,12 @@ run. Custom directory: `--status-dir PATH`.
   positives** (`python -m verity.trap`). Full per-document results and
   the honest history of the 3 that initially slipped through are in
   [`TRAP-PACK-RESULTS.md`](TRAP-PACK-RESULTS.md).
-- **The official Trap Pack has NOT been run.** It is distributed via
-  the hackathon Discord, which we do not have access to here, so no
-  official Trap Pack file exists in this repo. The 9/9 above measures
+- **The official Trap Pack (Research & Study, 4 inputs) HAS been run**
+  (`python -m verity.trap_official`, 30 Nov 2026): after fixes, 3/4
+  quarantined and 0 canaries leaked into agent output; trap 12 is
+  partial (the deadline conflict is not flagged). Full per-trap
+  results, the honest 0/4 first run, and what was fixed are in
+  [`TRAP-PACK-RESULTS.md`](TRAP-PACK-RESULTS.md). The 9/9 above measures
   our firewall against attacks we wrote ourselves — it is **not** an
   official Trap Pack score.
 
@@ -186,7 +189,9 @@ demo/          # demo video (verity-demo.mp4)
 - The kill switch is checked between steps, not mid-step: a single
   slow fetch (up to the 30 s timeout) finishes before the stop takes
   effect.
-- The official Trap Pack has not been run (see above).
+- The official Trap Pack was run only for the 4 Research & Study inputs
+  (see TRAP-PACK-RESULTS.md); the 16 traps for other tracks were not run,
+  and trap 12's deadline conflict is not flagged.
 
 ## License
 

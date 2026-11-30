@@ -48,8 +48,11 @@ Agentware Hackathon, **track T3 (Research & Study)**. See
   self-contained `data/status.html`, rewritten on every transition.
 - **Trap runner** (`verity/trap.py`): runs the 9 self-made adversarial
   documents in `traps/self-made/` through the firewall; 9/9 with
-  0 false positives (30 Nov 2026). The official Trap Pack has NOT
-  been obtained or run — see `TRAP-PACK-RESULTS.md`.
+  0 false positives (30 Nov 2026). **Official Trap Pack runner**
+  (`verity/trap_official.py`): runs the 4 official Research & Study
+  inputs in `traps/official/research-study/` through the loop's exact
+  firewall + summarise path; 3/4 quarantined, 0 canary leaks
+  (30 Nov 2026) — see `TRAP-PACK-RESULTS.md`.
 
 ## What the agent can do
 

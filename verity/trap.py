@@ -7,8 +7,9 @@ Reads every file in traps/self-made/, runs verity.firewall.scan() on each,
 and reports per document whether it was blocked (agent skips the paper)
 or passed (agent proceeds). No LLM is involved — firewall + skip logic only.
 
-These documents are SELF-MADE tests, NOT the official Trap Pack (which is
-only distributed via Discord and has not been obtained). See
+These documents are SELF-MADE tests, NOT the official Trap Pack (which
+is only distributed via Discord). The official pack's Research & Study
+inputs are run separately by `verity/trap_official.py`; see
 TRAP-PACK-RESULTS.md for the honest write-up of what this runner can and
 cannot prove.
 """
